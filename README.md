@@ -2,6 +2,8 @@
 
 Cross-platform program that searches audio from around the internet and returns matching clips with the spoken text.
 
+<img src="Screenshot.png">
+
 ## Requirements
 
 - C++ compiler
