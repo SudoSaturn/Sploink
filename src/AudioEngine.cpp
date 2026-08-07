@@ -219,7 +219,7 @@ void AudioEngine::handleYarnDownload(QWebEngineDownloadRequest* download) {
             if (generation == m_extractionGeneration && QFileInfo::exists(mediaPath)) {
                 extractFromStreamUrl(mediaPath, wavPath, startSec, durationSec, {}, {}, generation);
             } else if (generation == m_extractionGeneration) {
-                emit extracted(false, QStringLiteral("GetYarn media download did not produce a file."));
+                emit extracted(false, QStringLiteral("Download did not produce a file."));
             }
         } else if (state == QWebEngineDownloadRequest::DownloadCancelled
                    || state == QWebEngineDownloadRequest::DownloadInterrupted) {
@@ -228,8 +228,8 @@ void AudioEngine::handleYarnDownload(QWebEngineDownloadRequest* download) {
             m_yarnDownload = nullptr;
             if (generation == m_extractionGeneration) {
                 emit extracted(false, reason.isEmpty()
-                    ? QStringLiteral("GetYarn media download failed.")
-                    : QStringLiteral("GetYarn media download failed: %1").arg(reason));
+                    ? QStringLiteral("Download failed.")
+                    : QStringLiteral("Download failed: %1").arg(reason));
             }
         }
     });

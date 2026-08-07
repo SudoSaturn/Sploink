@@ -130,7 +130,7 @@ void YarnChallengeDialog::completeVerification() {
     if (m_verificationComplete || !m_verifiedSearchLoaded || m_userAgent.isEmpty()) return;
     m_verificationComplete = true;
     YarnClient::setBrowserSession(m_cookieParts.join(QStringLiteral("; ")), m_userAgent);
-    m_hint->setText(QStringLiteral("GetYarn verified. Continuing the search..."));
+    m_hint->setText(QStringLiteral("Verified. Continuing the search..."));
     QTimer::singleShot(0, this, &QDialog::accept);
 }
 

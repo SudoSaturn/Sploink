@@ -17,7 +17,7 @@ struct YarnPhrase {
     double durationSec = 0.0;
 };
 
-// Uses GetYarn's server-rendered search page as its public search API.
+// Use search page as public search API.
 class YarnClient {
 public:
     QVector<YarnPhrase> search(const QString& query, int maxResults,

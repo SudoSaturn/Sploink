@@ -160,7 +160,7 @@ void MainWindow::setupUi() {
     auto* topBar = new QHBoxLayout;
     topBar->setSpacing(10);
     m_searchField = new QLineEdit;
-    m_searchField->setPlaceholderText(QStringLiteral("Try: make it happen, never give up, climate change"));
+    m_searchField->setPlaceholderText(QStringLiteral("Find phrases from around the web!"));
     m_searchField->setMinimumHeight(36);
     m_searchField->setObjectName("searchField");
     m_searchField->setClearButtonEnabled(true);
@@ -214,7 +214,7 @@ void MainWindow::setupUi() {
                 }
             });
 
-    m_emptyHint = new QLabel(QStringLiteral("Search spoken words from GetYarn and Playphrase clips."));
+    m_emptyHint = new QLabel(QStringLiteral("Search spoken words from around the web."));
     m_emptyHint->setAlignment(Qt::AlignTop | Qt::AlignHCenter);
     m_emptyHint->setObjectName("emptyHint");
 
@@ -349,7 +349,7 @@ void MainWindow::onSearchFinished(int total) {
         m_results->appendClip(clip);
     }
     if (total == 0 || m_results->count() == 0) {
-        m_emptyHint->setText(QStringLiteral("No GetYarn or Playphrase clips matched \"%1\". Try a distinctive phrase.")
+        m_emptyHint->setText(QStringLiteral("No clips matched \"%1\". Try a distinctive phrase.")
             .arg(m_activeQuery));
         m_emptyHint->setVisible(true);
     } else {
