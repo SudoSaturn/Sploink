@@ -118,7 +118,7 @@ void SearchEngine::start(const QString& query) {
     clips = rankAndDeduplicate(q, std::move(clips));
     const int total = clips.size();
     if (total == 0) {
-        emit error(QStringLiteral("No GetYarn or Playphrase clips found for: ") + q);
+        emit error(QStringLiteral("No clips found for: ") + q);
     } else {
         int emitted = 0;
         for (const Clip& clip : std::as_const(clips)) {

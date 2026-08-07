@@ -26,7 +26,7 @@ YarnChallengeDialog::YarnChallengeDialog(const QString& query, QWidget* parent)
     : QDialog(parent)
     , m_query(query)
 {
-    setWindowTitle(QStringLiteral("Verify GetYarn"));
+    setWindowTitle(QStringLiteral("Verify Cloudflare"));
     resize(680, 520);
     setWindowModality(Qt::NonModal);
 

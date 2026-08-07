@@ -76,7 +76,7 @@ QByteArray get(const QUrl& url, const std::atomic_bool* cancelled, QString* erro
     if (networkError != QNetworkReply::NoError) {
         if (error) {
             *error = statusCode == 403
-                ? QStringLiteral("GetYarn requires Cloudflare browser verification.")
+                ? QStringLiteral("Needs Cloudflare browser verification.")
                 : errorText;
         }
         return {};
