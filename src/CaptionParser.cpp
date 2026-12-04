@@ -32,13 +32,13 @@ QString stripTags(const QString& s) {
     QString out = s;
     out.replace(re, QString());
     // HTML entity unescape (already given input likely escaped)
-    out.replace(QStringLiteral("\x26amp;"), QStringLiteral("\x26"));
-    out.replace(QStringLiteral("\x26lt;"), QStringLiteral("\x3c"));
-    out.replace(QStringLiteral("\x26gt;"), QStringLiteral("\x3e"));
-    out.replace(QStringLiteral("\x26quot;"), QStringLiteral("\""));
-    out.replace(QStringLiteral("\x26#39;"), QStringLiteral("'"));
-    out.replace(QStringLiteral("\x26apos;"), QStringLiteral("'"));
-    out.replace(QStringLiteral("\x26nbsp;"), QStringLiteral(" "));
+    out.replace(QStringLiteral("&lt;"), QStringLiteral("<"));
+    out.replace(QStringLiteral("&gt;"), QStringLiteral(">"));
+    out.replace(QStringLiteral("&quot;"), QStringLiteral("\""));
+    out.replace(QStringLiteral("&#39;"), QStringLiteral("'"));
+    out.replace(QStringLiteral("&apos;"), QStringLiteral("'"));
+    out.replace(QStringLiteral("&nbsp;"), QStringLiteral(" "));
+    out.replace(QStringLiteral("&amp;"), QStringLiteral("&"));
     return out.trimmed();
 }
 

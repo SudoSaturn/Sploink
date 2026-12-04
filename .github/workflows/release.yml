@@ -90,6 +90,9 @@ jobs:
             -d "$APP/Contents/MacOS/libs" \
             -p "@executable_path/libs"
           find "$APP/Contents/MacOS/libs" -type f -name "*.dylib" -exec codesign --force --sign - {} +
+          find "$APP/Contents" -type f -name "*.dylib" -exec codesign --force --sign - {} +
+          find "$APP/Contents/Frameworks" -name "*.app" -exec codesign --force --deep --sign - {} +
+          find "$APP/Contents/Frameworks" -maxdepth 1 -name "*.framework" -exec codesign --force --sign - {} +
           codesign --force --sign - \
             "$APP/Contents/MacOS/ffmpeg" \
             "$APP/Contents/MacOS/ffprobe" \
