@@ -13,8 +13,15 @@ static QString resolveExecutable(const QStringList& names, const QStringList& ex
     QStringList dirs = pathEnv.split(QDir::listSeparator(), Qt::SkipEmptyParts);
     dirs += extraDirs;
 
+    QStringList candidates = names;
+#ifdef Q_OS_WIN
+    for (const QString& name : names) {
+        candidates << name + ".exe";
+    }
+#endif
+
     for (const QString& dir : dirs) {
-        for (const QString& name : names) {
+        for (const QString& name : candidates) {
             QFileInfo fi(QDir(dir).filePath(name));
             if (fi.exists() && fi.isFile() && fi.isExecutable()) {
                 return fi.absoluteFilePath();
@@ -27,6 +34,8 @@ static QString resolveExecutable(const QStringList& names, const QStringList& ex
 QString AppPaths::ffmpegPath() {
     QStringList names = {"ffmpeg"};
     QStringList dirs = {
+        QCoreApplication::applicationDirPath(),
+        QCoreApplication::applicationDirPath() + "/../Resources",
         QDir::homePath() + "/.local/bin",
         "/usr/local/bin",
         "/opt/homebrew/bin",
@@ -37,6 +46,8 @@ QString AppPaths::ffmpegPath() {
 QString AppPaths::ffprobePath() {
     QStringList names = {"ffprobe"};
     QStringList dirs = {
+        QCoreApplication::applicationDirPath(),
+        QCoreApplication::applicationDirPath() + "/../Resources",
         QDir::homePath() + "/.local/bin",
         "/usr/local/bin",
         "/opt/homebrew/bin",
@@ -47,6 +58,8 @@ QString AppPaths::ffprobePath() {
 QString AppPaths::ffplayPath() {
     QStringList names = {"ffplay"};
     QStringList dirs = {
+        QCoreApplication::applicationDirPath(),
+        QCoreApplication::applicationDirPath() + "/../Resources",
         QDir::homePath() + "/.local/bin",
         "/usr/local/bin",
         "/opt/homebrew/bin",

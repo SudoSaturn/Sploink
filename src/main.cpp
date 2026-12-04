@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QFont>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QLabel>
 #include <QProgressBar>
 #include <QStyleHints>
@@ -17,6 +18,7 @@ int main(int argc, char* argv[]) {
 
     QApplication app(argc, argv);
     app.setApplicationVersion(QStringLiteral("0.1.0"));
+    app.setWindowIcon(QIcon(QStringLiteral(":/Icon.png")));
 
     QFont base(QStringLiteral("Inter"));
     if (base.exactMatch() == false) {

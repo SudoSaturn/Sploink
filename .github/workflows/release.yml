@@ -1,0 +1,178 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: "6.7.3"
+  FFMPEG_WINDOWS_URL: "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
+  FFMPEG_LINUX_URL: "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz"
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            name: macOS-arm64
+            asset: Sploink-macOS-arm64.zip
+          - os: macos-15-intel
+            name: macOS-x86_64
+            asset: Sploink-macOS-x86_64.zip
+          - os: ubuntu-22.04
+            name: Linux-x86_64
+            asset: Sploink-Linux-x86_64.AppImage
+          - os: windows-2022
+            name: Windows-x86_64
+            asset: Sploink-Windows-x86_64.zip
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          modules: "qtwebengine qtwebchannel qtpositioning qtserialport"
+          dir: ${{ github.workspace }}/Qt
+          cache: true
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build \
+            libcups2-dev libopengl-dev libxkbcommon-dev \
+            libxcomposite1 libxdamage1 libxrandr2 libxtst6 libxi6 \
+            libgl1-mesa-dev libxkbcommon-x11-dev libnss3 libasound2-dev libpulse-dev \
+            libxcb-cursor0 libxkbfile-dev libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xkb1 file wget
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Bundle ffmpeg on macOS
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          macdeployqt build/sploink.app -always-overwrite
+          brew install ffmpeg dylibbundler
+          APP="build/sploink.app"
+          mkdir -p "$APP/Contents/MacOS/libs"
+          for bin in ffmpeg ffprobe ffplay; do
+            src="$(python3 -c 'import os,shutil,sys; print(os.path.realpath(shutil.which(sys.argv[1])))' "$bin")"
+            cp "$src" "$APP/Contents/MacOS/$bin"
+            chmod 755 "$APP/Contents/MacOS/$bin"
+          done
+          dylibbundler -od -b \
+            -x "$APP/Contents/MacOS/ffmpeg" \
+            -x "$APP/Contents/MacOS/ffprobe" \
+            -x "$APP/Contents/MacOS/ffplay" \
+            -d "$APP/Contents/MacOS/libs" \
+            -p "@executable_path/libs"
+          find "$APP/Contents/MacOS/libs" -type f -name "*.dylib" -exec codesign --force --sign - {} +
+          codesign --force --sign - \
+            "$APP/Contents/MacOS/ffmpeg" \
+            "$APP/Contents/MacOS/ffprobe" \
+            "$APP/Contents/MacOS/ffplay"
+          codesign --force --sign - "$APP"
+
+      - name: Bundle ffmpeg on Linux
+        if: runner.os == 'Linux'
+        run: |
+          wget -q "$FFMPEG_LINUX_URL" -O ffmpeg.tar.xz
+          tar -xJf ffmpeg.tar.xz
+          FFMPEG_BIN="$(find . -maxdepth 2 -type d -path './ffmpeg-*/bin' | head -n1)"
+          mkdir -p ffmpeg-bin
+          cp "$FFMPEG_BIN/ffmpeg" "$FFMPEG_BIN/ffprobe" "$FFMPEG_BIN/ffplay" ffmpeg-bin/
+          chmod 755 ffmpeg-bin/*
+
+      - name: Bundle ffmpeg on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri $env:FFMPEG_WINDOWS_URL -OutFile ffmpeg.zip
+          Expand-Archive -Path ffmpeg.zip -DestinationPath ffmpeg -Force
+          $bin = (Get-ChildItem -Path ffmpeg -Recurse -Filter ffmpeg.exe | Select-Object -First 1).DirectoryName
+          New-Item -ItemType Directory -Path ffmpeg-bin | Out-Null
+          Copy-Item "$bin\ffmpeg.exe", "$bin\ffprobe.exe", "$bin\ffplay.exe" ffmpeg-bin\
+
+      - name: Package macOS
+        if: runner.os == 'macOS'
+        run: |
+          ditto -c -k --keepParent build/sploink.app "${{ matrix.asset }}"
+
+      - name: Package Linux
+        if: runner.os == 'Linux'
+        run: |
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x linuxdeploy-x86_64.AppImage linuxdeploy-plugin-qt-x86_64.AppImage
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          export QMAKE="$(command -v qmake)"
+          export OUTPUT="${{ matrix.asset }}"
+          ./linuxdeploy-x86_64.AppImage --appdir AppDir \
+            --executable build/sploink \
+            --executable ffmpeg-bin/ffmpeg \
+            --executable ffmpeg-bin/ffprobe \
+            --executable ffmpeg-bin/ffplay \
+            --desktop-file resources/sploink.desktop \
+            --icon-file resources/icons/256x256/sploink.png \
+            --plugin qt \
+            --output appimage
+
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist | Out-Null
+          Copy-Item build\sploink.exe dist\
+          Copy-Item ffmpeg-bin\*.exe dist\
+          Get-ChildItem "$env:VCToolsRedistDir\x64\Microsoft.VC*.CRT\*.dll" | Copy-Item -Destination dist\
+          windeployqt --release --no-translations dist\sploink.exe
+          Compress-Archive -Path dist\* -DestinationPath "${{ matrix.asset }}"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.asset }}
+
+  release:
+    name: Publish Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true

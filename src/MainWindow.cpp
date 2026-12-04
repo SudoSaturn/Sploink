@@ -286,9 +286,9 @@ void MainWindow::buildThemeStyle() {
             padding:0 2px;
         }
         QToolButton#inlineDownloadButton {
-            background:#111111; color:#FFFFFF; border:1px solid #111111; border-radius:7px;
+            background:#FFFFFF; color:#111111; border:1px solid #E0E0E0; border-radius:7px;
         }
-        QToolButton#inlineDownloadButton:hover { background:#333333; border-color:#333333; }
+        QToolButton#inlineDownloadButton:hover { background:#F0F0F0; border-color:#F0F0F0; }
         QToolButton#inlineDownloadButton:disabled {
             background:#F0F0F0; color:#999999; border-color:#F0F0F0;
         }

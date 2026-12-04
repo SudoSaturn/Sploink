@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Sploink
+GenericName=Phrase Clip Finder
+Comment=Search and download audio clips from around the internet!
+Exec=sploink
+Icon=sploink
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=audio;clip;phrase;sample;speech;
+StartupNotify=true
