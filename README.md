@@ -38,9 +38,18 @@ cmake --build .
 
 The binary is produced at `build/sploink` (Linux/macOS) or `build/sploink.exe` (Windows).
 
+### Or you can grab the newest build from Releases.
+
+(If youre on mac. Unsigned macOS apps are blocked by Gatekeeper, so you'll have to strip the quarantine flag: ``
+xattr -dr com.apple.quarantine /Applications/Sploink.app
+`` )
+
+
+
 ## Usage
 
 1. Launch `sploink`.
 2. Search.
 3. A browser dialog might appear if needed for dealing with cloudflare. after verification the search automatically retries with that browser session.
 7. After finding a clip you like you can either download it or drag from the download button directly into your DAW.
+
